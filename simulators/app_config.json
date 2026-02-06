@@ -1,6 +1,59 @@
 {
-    "simulator_app_key": "sim_app_key",
-    "digital_input_count": 1,
-    "digital_output_count": 2,
-    "a_funny_message": "yeeha"
+    "server_url": "opc.tcp://sample_simulator:4840/doover/simulator",
+    "security_mode": "none",
+    "security_policy": "none",
+    "auth_method": "anonymous",
+    "username": "",
+    "password": "",
+    "node_mappings": [
+        {
+            "node_id": "ns=2;s=Temperature",
+            "tag_name": "temperature",
+            "direction": "read",
+            "poll_interval": 0
+        },
+        {
+            "node_id": "ns=2;s=Humidity",
+            "tag_name": "humidity",
+            "direction": "read",
+            "poll_interval": 0
+        },
+        {
+            "node_id": "ns=2;s=Pressure",
+            "tag_name": "pressure",
+            "direction": "read",
+            "poll_interval": 5
+        },
+        {
+            "node_id": "ns=2;s=MotorSpeed",
+            "tag_name": "motor_speed",
+            "direction": "readwrite",
+            "poll_interval": 0
+        },
+        {
+            "node_id": "ns=2;s=ValvePosition",
+            "tag_name": "valve_position",
+            "direction": "write",
+            "poll_interval": 0
+        },
+        {
+            "node_id": "ns=2;s=DeviceStatus",
+            "tag_name": "device_status",
+            "direction": "read",
+            "poll_interval": 10
+        },
+        {
+            "node_id": "ns=2;s=Counter",
+            "tag_name": "counter",
+            "direction": "read",
+            "poll_interval": 0
+        }
+    ],
+    "subscription_interval": 500,
+    "poll_interval": 5.0,
+    "reconnect_interval": 10,
+    "max_reconnect_attempts": 0,
+    "publish_to_channel": true,
+    "channel_name": "opcua_data",
+    "debug_enabled": true
 }

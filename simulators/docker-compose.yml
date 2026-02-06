@@ -9,6 +9,7 @@ services:
     restart: unless-stopped
     depends_on:
       - device_agent
+    command: ["python", "main.py"]
     environment:
       - APP_KEY=sim_app_key
 

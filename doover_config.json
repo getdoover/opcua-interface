@@ -1,51 +1,217 @@
 {
     "opcua_interface": {
         "name": "opcua_interface",
-        "display_name": "opcua-interface",
+        "display_name": "OPCUA Interface",
         "type": "DEV",
         "visibility": "PUB",
         "allow_many": true,
         "description": "Allows other doover apps to communicate to devices via OPCUA protocol by reading/writing to the tag system",
         "long_description": "README.md",
         "depends_on": [],
-        "owner_org_key": "FIX-ME",
-        "image_name": "ghcr.io/getdoover/opcua-interface:main",
-        "container_registry_profile_key": "FIX-ME",
+        "owner_org_key": "",
+        "image_name": "ghcr.io/getdoover/opcua_interface:main",
+        "container_registry_profile_key": "",
         "build_args": "--platform linux/amd64,linux/arm64",
+        "lambda_config": {},
+        "organisation_id": null,
+        "key": null,
+        "owner_org_id": null,
+        "code_repo_id": null,
+        "container_registry_profile_id": null,
+        "repo_branch": "main",
+        "icon_url": "https://raw.githubusercontent.com/getdoover/opcua-interface/main/assets/icon.png",
+        "staging_config": {},
+        "export_config_command": null,
+        "run_command": null,
+        "lambda_arn": null,
         "config_schema": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": "",
             "title": "Application Config",
             "type": "object",
             "properties": {
-                "digital_outputs_enabled": {
-                    "title": "Digital Outputs Enabled",
-                    "x-name": "digital_outputs_enabled",
-                    "x-hidden": false,
-                    "type": "boolean",
-                    "default": true
-                },
-                "a_funny_message": {
-                    "title": "A Funny Message",
-                    "x-name": "a_funny_message",
-                    "x-hidden": false,
-                    "type": "string"
-                },
-                "simulator_app_key": {
-                    "format": "doover-application",
-                    "title": "Simulator App Key",
-                    "x-name": "simulator_app_key",
+                "server_url": {
+                    "title": "Server URL",
+                    "x-name": "server_url",
                     "x-hidden": false,
                     "type": "string",
-                    "description": "The app key for the simulator"
+                    "description": "OPC UA server endpoint URL (e.g., opc.tcp://192.168.1.100:4840)"
+                },
+                "security_mode": {
+                    "enum": [
+                        "none",
+                        "sign",
+                        "sign_and_encrypt"
+                    ],
+                    "title": "Security Mode",
+                    "x-name": "security_mode",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "OPC UA security mode",
+                    "default": "none"
+                },
+                "security_policy": {
+                    "enum": [
+                        "none",
+                        "Basic256Sha256",
+                        "Aes128Sha256RsaOaep"
+                    ],
+                    "title": "Security Policy",
+                    "x-name": "security_policy",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "OPC UA security policy",
+                    "default": "none"
+                },
+                "authentication_method": {
+                    "enum": [
+                        "anonymous",
+                        "username_password",
+                        "certificate"
+                    ],
+                    "title": "Authentication Method",
+                    "x-name": "authentication_method",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "OPC UA authentication method",
+                    "default": "anonymous"
+                },
+                "username": {
+                    "title": "Username",
+                    "x-name": "username",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "Username for username/password authentication",
+                    "default": ""
+                },
+                "password": {
+                    "title": "Password",
+                    "x-name": "password",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "Password for username/password authentication",
+                    "default": ""
+                },
+                "node_mappings": {
+                    "title": "Node Mappings",
+                    "x-name": "node_mappings",
+                    "x-hidden": false,
+                    "type": "array",
+                    "description": "List of OPC UA node-to-tag mappings",
+                    "items": {
+                        "title": "Node Mapping",
+                        "x-name": "node_mapping",
+                        "x-hidden": false,
+                        "type": "object",
+                        "description": "OPC UA node-to-tag mapping",
+                        "properties": {
+                            "node_id": {
+                                "title": "Node ID",
+                                "x-name": "node_id",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "OPC UA NodeId string (e.g., 'ns=2;i=4' or 'ns=2;s=MyVariable')"
+                            },
+                            "tag_name": {
+                                "title": "Tag Name",
+                                "x-name": "tag_name",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "Doover tag name to map this node to"
+                            },
+                            "direction": {
+                                "enum": [
+                                    "read",
+                                    "write",
+                                    "readwrite"
+                                ],
+                                "title": "Direction",
+                                "x-name": "direction",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "Data direction: read (OPC UA -> tag), write (tag -> OPC UA), readwrite (both)",
+                                "default": "read"
+                            },
+                            "poll_interval": {
+                                "title": "Poll Interval",
+                                "x-name": "poll_interval",
+                                "x-hidden": false,
+                                "type": "number",
+                                "description": "Per-node poll override in seconds (0 = use subscription)",
+                                "default": 0.0
+                            }
+                        },
+                        "additionalElements": true,
+                        "required": [
+                            "node_id",
+                            "tag_name"
+                        ]
+                    }
+                },
+                "subscription_interval": {
+                    "title": "Subscription Interval",
+                    "x-name": "subscription_interval",
+                    "x-hidden": false,
+                    "type": "number",
+                    "description": "Default subscription publishing interval in milliseconds",
+                    "default": 500.0
+                },
+                "poll_interval": {
+                    "title": "Poll Interval",
+                    "x-name": "poll_interval",
+                    "x-hidden": false,
+                    "type": "number",
+                    "description": "Default polling interval in seconds for nodes not using subscriptions",
+                    "default": 5.0
+                },
+                "reconnect_interval": {
+                    "title": "Reconnect Interval",
+                    "x-name": "reconnect_interval",
+                    "x-hidden": false,
+                    "type": "number",
+                    "description": "Seconds to wait before reconnection attempt",
+                    "default": 10.0
+                },
+                "max_reconnect_attempts": {
+                    "title": "Max Reconnect Attempts",
+                    "x-name": "max_reconnect_attempts",
+                    "x-hidden": false,
+                    "type": "integer",
+                    "description": "Maximum reconnection attempts (0 = unlimited)",
+                    "default": 0
+                },
+                "publish_to_channel": {
+                    "title": "Publish to Channel",
+                    "x-name": "publish_to_channel",
+                    "x-hidden": false,
+                    "type": "boolean",
+                    "description": "Whether to publish OPC UA value changes to a data channel",
+                    "default": false
+                },
+                "channel_name": {
+                    "title": "Channel Name",
+                    "x-name": "channel_name",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "Channel name for publishing value changes",
+                    "default": "opcua_data"
+                },
+                "debug_enabled": {
+                    "title": "Debug Enabled",
+                    "x-name": "debug_enabled",
+                    "x-hidden": false,
+                    "type": "boolean",
+                    "description": "Enable verbose debug logging",
+                    "default": false
                 }
             },
             "additionalElements": true,
             "required": [
-                "a_funny_message",
-                "simulator_app_key"
+                "server_url",
+                "node_mappings"
             ]
         },
-        "organisation_id": "FIX-ME"
+        "id": "145361223976782090",
+        "banner_url": null
     }
 }
